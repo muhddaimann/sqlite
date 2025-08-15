@@ -6,6 +6,7 @@ import {
   saveToken,
   saveUser,
 } from "@/contexts/tokenContext";
+import { addUser, fetchUser, init } from "./database/db";
 import { useToast } from "@/hooks/useToast";
 import { useRouter } from "expo-router";
 import React, {
@@ -21,6 +22,7 @@ type AuthContextType = {
   user: any | null;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  signup: (username: string, password: string) => Promise<void>;
   isAuthenticated: boolean;
   token: string | null;
 };
@@ -29,6 +31,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   login: async () => {},
   logout: async () => {},
+  signup: async () => {},
   isAuthenticated: false,
   token: null,
 });
@@ -39,31 +42,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<any | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [hasCheckedAuth, setHasCheckedAuth] = useState(false);
-  const VALID_USERNAME = "011007100447";
-  const VALID_PASSWORD = "LUpa@_01";
   const router = useRouter();
   const { showToast } = useToast();
 
-  const login = async (username: string, password: string) => {
-    if (username === VALID_USERNAME && password === VALID_PASSWORD) {
-      const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
-      const tokenValue = JSON.stringify({
-        token: "dummy_token_value",
-        expiresAt,
+  useEffect(() => {
+    init()
+      .then(() => {
+        console.log("Database initialized");
+      })
+      .catch((err) => {
+        console.log("Database initialization failed");
+        console.log(err);
       });
+  }, []);
 
-      const userData = { username };
+  const signup = async (username: string, password: string) => {
+    try {
+      await addUser(username, password);
+      showToast({ message: "Signup successful", type: "success" });
+    } catch {
+      throw new Error("Failed to signup");
+    }
+  };
 
-      try {
+  const login = async (username: string, password: string) => {
+    try {
+      const dbResult: any = await fetchUser(username, password);
+      if (dbResult.length > 0) {
+        const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+        const tokenValue = JSON.stringify({
+          token: "dummy_token_value",
+          expiresAt,
+        });
+
+        const userData = { username };
+
         await saveToken(tokenValue);
         await saveUser(userData);
         setUser(userData);
         setToken(tokenValue);
         router.replace("/welcome");
         showToast({ message: "Login successful", type: "success" });
-      } catch {}
-    } else {
-      throw new Error("Invalid credentials");
+      } else {
+        throw new Error("Invalid credentials");
+      }
+    } catch {
+      throw new Error("Failed to login");
     }
   };
 
@@ -140,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     token,
     login,
     logout,
+    signup,
     isAuthenticated: !!user && !!token,
   };
 

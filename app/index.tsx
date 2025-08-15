@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   StyleSheet,
   TouchableWithoutFeedback,
+  View,
 } from "react-native";
 import { Button, Text, TextInput, useTheme } from "react-native-paper";
 import { widthPercentageToDP as wp } from "react-native-responsive-screen";
@@ -16,7 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
   const theme = useTheme();
-  const { login } = useAuth();
+  const { login, signup } = useAuth();
   const { showToast } = useToast();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -49,6 +50,20 @@ export default function Index() {
       await login(username, password);
     } catch {
       showToast({ message: "Invalid username or password.", type: "error" });
+    }
+  };
+
+  const handleSignup = async () => {
+    if (!username.trim() || !password.trim()) {
+      showToast({ message: "Please fill in all fields.", type: "error" });
+      return;
+    }
+    try {
+      await signup(username, password);
+      setUsername("");
+      setPassword("");
+    } catch {
+      showToast({ message: "Failed to sign up.", type: "error" });
     }
   };
 
@@ -95,16 +110,26 @@ export default function Index() {
               mode="outlined"
               secureTextEntry
             />
-
-            <Button
-              mode="contained"
-              onPress={handleLogin}
-              contentStyle={styles.buttonContent}
-              labelStyle={styles.buttonLabel}
-              style={styles.button}
-            >
-              Login
-            </Button>
+            <View style={styles.buttonContainer}>
+              <Button
+                mode="contained"
+                onPress={handleLogin}
+                contentStyle={styles.buttonContent}
+                labelStyle={styles.buttonLabel}
+                style={styles.button}
+              >
+                Login
+              </Button>
+              <Button
+                mode="outlined"
+                onPress={handleSignup}
+                contentStyle={styles.buttonContent}
+                labelStyle={styles.buttonLabel}
+                style={styles.button}
+              >
+                Sign Up
+              </Button>
+            </View>
           </Animated.View>
         </SafeAreaView>
       </TouchableWithoutFeedback>
@@ -137,10 +162,15 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: wp("3.5%"),
   },
+  buttonContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
+  },
   button: {
     borderRadius: wp("10%"),
     marginTop: wp("2%"),
-    width: "100%",
+    width: "48%",
   },
   buttonContent: {
     paddingVertical: wp("2%"),

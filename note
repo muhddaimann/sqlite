@@ -1,4 +1,11 @@
-template/
+sqlite/
+├─ .expo/
+│  ├─ types/
+│  │  └─ router.d.ts
+│  ├─ devices.json
+│  └─ README.md
+├─ .vscode/
+│  └─ settings.json
 ├─ app/
 │  ├─ (tabs)/
 │  │  ├─ a/
@@ -22,9 +29,11 @@ template/
 │  ├─ fonts/
 │  │  └─ SpaceMono-Regular.ttf
 │  └─ images/
-│     ├─ favicon.png
+│     ├─ adaptiveIcon.png
 │     ├─ icon.png
-│     └─ splash.png
+│     ├─ iconDark.png
+│     ├─ splash.png
+│     └─ splashDark.png
 ├─ components/
 │  ├─ a/
 │  │  └─ userCard.tsx
@@ -46,6 +55,8 @@ template/
 ├─ contexts/
 │  ├─ api/
 │  │  └─ api.tsx
+│  ├─ database/
+│  │  └─ db.ts
 │  ├─ authContext.tsx
 │  ├─ bottomContext.tsx
 │  ├─ themeContext.tsx
@@ -53,4 +64,11 @@ template/
 ├─ hooks/
 │  ├─ useBottomNav.tsx
 │  └─ useToast.tsx
-
+├─ .gitignore
+├─ app.json
+├─ eslint.config.js
+├─ expo-env.d.ts
+├─ note
+├─ package-lock.json
+├─ package.json
+└─ tsconfig.json
